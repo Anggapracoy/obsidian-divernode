@@ -126,7 +126,7 @@ function extractFrontmatter(markdown) {
       if (isNewKey || isClosing) {
         inBranchLevels = false;
       } else {
-        const itemMatch = trimmed.match(/^-\s*([1-6])/);
+        const itemMatch = trimmed.match(/^-\s*([1-9][0-9]*)/);
         if (itemMatch) {
           foundLevels.push(parseInt(itemMatch[1], 10));
         }
@@ -358,7 +358,7 @@ function moveCardDragAndDrop(cards, draggedId, targetId, position) {
     const targetBlock = getBlockRange(newCards, adjTargetIndex);
     newCards.splice(targetBlock.end, 0, ...draggedItems);
   } else {
-    draggedItems[0].level = Math.min(6, targetLevel + 1);
+    draggedItems[0].level = targetLevel + 1;
     const targetBlock = getBlockRange(newCards, adjTargetIndex);
     newCards.splice(targetBlock.end, 0, ...draggedItems);
   }
@@ -936,8 +936,6 @@ var BranchWritingView = class extends import_obsidian.ItemView {
     for (let colIdx = 0; colIdx < numColumns; colIdx++) {
       const parentId = colIdx === 0 ? null : path[colIdx - 1];
       const colLevel = colIdx + 1;
-      if (colLevel > 6)
-        break;
       const colCards = this.getChildren(parentId);
       const columnEl = this.boardEl.createDiv({ cls: "branch-writing-column" });
       if (colIdx >= this.previousColumnCount && this.previousColumnCount > 0) {
@@ -1145,7 +1143,7 @@ var BranchWritingView = class extends import_obsidian.ItemView {
     if (index === -1)
       return { newCards: cards, newCardId: "" };
     const parentLevel = cards[index].level;
-    const level = Math.min(6, parentLevel + 1);
+    const level = parentLevel + 1;
     let insertIndex = index + 1;
     while (insertIndex < cards.length && cards[insertIndex].level > parentLevel) {
       insertIndex++;
@@ -1282,7 +1280,7 @@ var BranchWritingView = class extends import_obsidian.ItemView {
       if (e.shiftKey) {
         this.cards[index].level = Math.max(1, card.level - 1);
       } else {
-        this.cards[index].level = Math.min(6, card.level + 1);
+        this.cards[index].level = card.level + 1;
       }
       await this.saveFile();
       this.renderBoard();

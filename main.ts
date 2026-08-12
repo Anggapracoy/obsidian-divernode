@@ -140,7 +140,7 @@ export function extractFrontmatter(markdown: string): { frontmatter: string; con
                 inBranchLevels = false;
             } else {
                 // Check if it's a list item: - 1
-                const itemMatch = trimmed.match(/^-\s*([1-6])/);
+                const itemMatch = trimmed.match(/^-\s*([1-9][0-9]*)/);
                 if (itemMatch) {
                     foundLevels.push(parseInt(itemMatch[1], 10));
                 }
@@ -426,7 +426,7 @@ export function moveCardDragAndDrop(
         const targetBlock = getBlockRange(newCards, adjTargetIndex);
         newCards.splice(targetBlock.end, 0, ...draggedItems);
     } else { // "middle"
-        draggedItems[0].level = Math.min(6, targetLevel + 1);
+        draggedItems[0].level = targetLevel + 1;
         const targetBlock = getBlockRange(newCards, adjTargetIndex);
         newCards.splice(targetBlock.end, 0, ...draggedItems);
     }
@@ -1125,8 +1125,6 @@ export class BranchWritingView extends ItemView {
             const parentId = colIdx === 0 ? null : path[colIdx - 1];
             const colLevel = colIdx + 1;
 
-            if (colLevel > 6) break; // Limit of H6
-
             const colCards = this.getChildren(parentId);
             const columnEl = this.boardEl.createDiv({ cls: "branch-writing-column" });
             if (colIdx >= this.previousColumnCount && this.previousColumnCount > 0) {
@@ -1386,7 +1384,7 @@ export class BranchWritingView extends ItemView {
         if (index === -1) return { newCards: cards, newCardId: "" };
 
         const parentLevel = cards[index].level;
-        const level = Math.min(6, parentLevel + 1);
+        const level = parentLevel + 1;
 
         let insertIndex = index + 1;
         while (insertIndex < cards.length && cards[insertIndex].level > parentLevel) {
@@ -1549,7 +1547,7 @@ export class BranchWritingView extends ItemView {
             if (e.shiftKey) {
                 this.cards[index].level = Math.max(1, card.level - 1);
             } else {
-                this.cards[index].level = Math.min(6, card.level + 1);
+                this.cards[index].level = card.level + 1;
             }
             await this.saveFile();
             this.renderBoard();
