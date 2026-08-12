@@ -965,6 +965,12 @@ var BranchWritingView = class extends import_obsidian.ItemView {
   // Render columns and card board
   async renderBoard() {
     this.renderToolbar();
+    const savedBoardScrollLeft = this.boardEl.scrollLeft;
+    const savedColumnScrollTops = {};
+    this.boardEl.querySelectorAll(".branch-writing-column").forEach((colEl, idx) => {
+      const level = idx + 1;
+      savedColumnScrollTops[level] = colEl.scrollTop;
+    });
     this.boardEl.empty();
     this.boardEl.style.zoom = this.zoomFactor.toString();
     if (!this.file) {
@@ -1125,10 +1131,19 @@ var BranchWritingView = class extends import_obsidian.ItemView {
       });
       colAdd.addEventListener("click", () => this.addNewCard(parentId));
     }
+    this.boardEl.scrollLeft = savedBoardScrollLeft;
+    this.boardEl.querySelectorAll(".branch-writing-column").forEach((colEl, idx) => {
+      const level = idx + 1;
+      if (savedColumnScrollTops[level] !== void 0) {
+        colEl.scrollTop = savedColumnScrollTops[level];
+      }
+    });
+    if (numColumns > this.previousColumnCount && this.previousColumnCount > 0) {
+      setTimeout(() => {
+        this.boardEl.scrollLeft = this.boardEl.scrollWidth;
+      }, 100);
+    }
     this.previousColumnCount = numColumns;
-    setTimeout(() => {
-      this.boardEl.scrollLeft = this.boardEl.scrollWidth;
-    }, 100);
     this.focusActiveCard();
   }
   startEditing(cardId) {
@@ -1374,7 +1389,7 @@ var BranchWritingView = class extends import_obsidian.ItemView {
     setTimeout(() => {
       const activeEl = this.boardEl.querySelector(".is-active");
       if (activeEl) {
-        activeEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+        activeEl.scrollIntoView({ behavior: "auto", block: "nearest", inline: "nearest" });
       }
     }, 50);
   }

@@ -1157,6 +1157,15 @@ export class BranchWritingView extends ItemView {
     // Render columns and card board
     async renderBoard() {
         this.renderToolbar();
+
+        // Save scroll positions before wiping DOM
+        const savedBoardScrollLeft = this.boardEl.scrollLeft;
+        const savedColumnScrollTops: { [level: number]: number } = {};
+        this.boardEl.querySelectorAll(".branch-writing-column").forEach((colEl: HTMLElement, idx) => {
+            const level = idx + 1;
+            savedColumnScrollTops[level] = colEl.scrollTop;
+        });
+
         this.boardEl.empty();
         this.boardEl.style.zoom = this.zoomFactor.toString();
         if (!this.file) {
@@ -1366,12 +1375,23 @@ export class BranchWritingView extends ItemView {
             colAdd.addEventListener("click", () => this.addNewCard(parentId));
         }
 
+        // Restore scroll positions synchronously
+        this.boardEl.scrollLeft = savedBoardScrollLeft;
+        this.boardEl.querySelectorAll(".branch-writing-column").forEach((colEl: HTMLElement, idx) => {
+            const level = idx + 1;
+            if (savedColumnScrollTops[level] !== undefined) {
+                colEl.scrollTop = savedColumnScrollTops[level];
+            }
+        });
+
+        // Only auto-scroll to the right if we opened a new column
+        if (numColumns > this.previousColumnCount && this.previousColumnCount > 0) {
+            setTimeout(() => {
+                this.boardEl.scrollLeft = this.boardEl.scrollWidth;
+            }, 100);
+        }
+
         this.previousColumnCount = numColumns;
-
-        setTimeout(() => {
-            this.boardEl.scrollLeft = this.boardEl.scrollWidth;
-        }, 100);
-
         this.focusActiveCard();
     }
 
@@ -1651,7 +1671,7 @@ export class BranchWritingView extends ItemView {
         setTimeout(() => {
             const activeEl = this.boardEl.querySelector(".is-active");
             if (activeEl) {
-                activeEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+                activeEl.scrollIntoView({ behavior: "auto", block: "nearest", inline: "nearest" });
             }
         }, 50);
     }
