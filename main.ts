@@ -727,6 +727,9 @@ export class BranchWritingView extends ItemView {
     previousColumnCount = 0;
     zoomFactor = 1.0;
 
+    private isRendering = false;
+    private renderQueued = false;
+
     constructor(leaf: WorkspaceLeaf, plugin: BranchWritingPlugin) {
         super(leaf);
         this.plugin = plugin;
@@ -1164,6 +1167,25 @@ export class BranchWritingView extends ItemView {
 
     // Render columns and card board
     async renderBoard() {
+        if (this.isRendering) {
+            this.renderQueued = true;
+            return;
+        }
+        this.isRendering = true;
+        this.renderQueued = false;
+
+        try {
+            await this.performRenderBoard();
+        } finally {
+            this.isRendering = false;
+            if (this.renderQueued) {
+                this.renderQueued = false;
+                setTimeout(() => this.renderBoard(), 0);
+            }
+        }
+    }
+
+    async performRenderBoard() {
         this.renderToolbar();
 
         // Save scroll positions before wiping DOM
