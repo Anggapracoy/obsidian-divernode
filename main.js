@@ -1167,6 +1167,49 @@ var BranchWritingView = class extends import_obsidian.ItemView {
                 autoExpand();
               }
             }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+              e.preventDefault();
+              e.stopPropagation();
+              const selectedText = val.substring(start, end);
+              const replacement = `**${selectedText}**`;
+              textarea.value = val.substring(0, start) + replacement + val.substring(end);
+              textarea.selectionStart = start + 2;
+              textarea.selectionEnd = start + 2 + selectedText.length;
+              autoExpand();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "i") {
+              e.preventDefault();
+              e.stopPropagation();
+              const selectedText = val.substring(start, end);
+              const replacement = `*${selectedText}*`;
+              textarea.value = val.substring(0, start) + replacement + val.substring(end);
+              textarea.selectionStart = start + 1;
+              textarea.selectionEnd = start + 1 + selectedText.length;
+              autoExpand();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+              e.preventDefault();
+              e.stopPropagation();
+              const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+              const lineEnd = val.indexOf("\n", start);
+              const currentLine = val.substring(lineStart, lineEnd === -1 ? val.length : lineEnd);
+              let newLine = currentLine;
+              if (currentLine.match(/^\s*-\s+\[[ xX]\]\s+/)) {
+                if (currentLine.includes("- [ ]")) {
+                  newLine = currentLine.replace("- [ ]", "- [x]");
+                } else {
+                  newLine = currentLine.replace(/^\s*-\s+\[[ xX]\]\s+/, "");
+                }
+              } else if (currentLine.match(/^\s*-\s+/)) {
+                newLine = currentLine.replace(/^\s*-\s+/, "- [ ] ");
+              } else {
+                newLine = "- " + currentLine;
+              }
+              textarea.value = val.substring(0, lineStart) + newLine + val.substring(lineEnd === -1 ? val.length : lineEnd);
+              const cursorOffset = newLine.length - currentLine.length;
+              textarea.selectionStart = textarea.selectionEnd = start + cursorOffset;
+              autoExpand();
+            }
           });
           textarea.addEventListener("click", (e) => e.stopPropagation());
           const footer = cardEl.createDiv({ cls: "branch-writing-card-edit-footer" });
@@ -1190,6 +1233,30 @@ var BranchWritingView = class extends import_obsidian.ItemView {
             this.file?.path || "",
             this
           );
+          const checkboxes = contentEl.querySelectorAll("input[type='checkbox'].task-list-item-checkbox");
+          checkboxes.forEach((cb, cbIdx) => {
+            cb.removeAttribute("disabled");
+            cb.addEventListener("click", async (ev) => {
+              ev.stopPropagation();
+              const taskRegex = /^(\s*[-*]\s+\[)([ xX])(\]\s+)/gm;
+              let matchCount = 0;
+              const newContent = card.content.replace(taskRegex, (match, prefix, state, suffix) => {
+                if (matchCount === cbIdx) {
+                  const newState = state === " " ? "x" : " ";
+                  matchCount++;
+                  return prefix + newState + suffix;
+                }
+                matchCount++;
+                return match;
+              });
+              if (newContent !== card.content) {
+                card.content = newContent;
+                this.pushHistory();
+                await this.saveFile();
+                this.renderBoard();
+              }
+            });
+          });
           contentEl.addEventListener("click", (e) => {
             const target = e.target;
             const linkEl = target.closest("a.internal-link");
