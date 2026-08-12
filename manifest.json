@@ -1,0 +1,10 @@
+{
+  "id": "obsidian-branch-writing",
+  "name": "DIVERNODE",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "A visual outliner and branching writing interface.",
+  "author": "Anggapracoy",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}
