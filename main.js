@@ -350,15 +350,21 @@ function moveCardDragAndDrop(cards, draggedId, targetId, position) {
   if (adjTargetIndex === -1)
     return cards;
   const targetLevel = newCards[adjTargetIndex].level;
+  const oldLevel = draggedItems[0].level;
+  let newLevel = targetLevel;
+  if (position === "middle") {
+    newLevel = targetLevel + 1;
+  }
+  const levelOffset = newLevel - oldLevel;
+  for (let i = 0; i < draggedItems.length; i++) {
+    draggedItems[i].level = Math.max(1, draggedItems[i].level + levelOffset);
+  }
   if (position === "top") {
-    draggedItems[0].level = targetLevel;
     newCards.splice(adjTargetIndex, 0, ...draggedItems);
   } else if (position === "bottom") {
-    draggedItems[0].level = targetLevel;
     const targetBlock = getBlockRange(newCards, adjTargetIndex);
     newCards.splice(targetBlock.end, 0, ...draggedItems);
   } else {
-    draggedItems[0].level = targetLevel + 1;
     const targetBlock = getBlockRange(newCards, adjTargetIndex);
     newCards.splice(targetBlock.end, 0, ...draggedItems);
   }
