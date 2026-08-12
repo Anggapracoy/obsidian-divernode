@@ -280,18 +280,18 @@
 }
 
 .branch-writing-card.drag-over-top {
-    border-top: 3px solid var(--interactive-accent);
-    padding-top: 12px; /* adjust padding slightly so text doesn't jump */
+    box-shadow: 0 -4px 0 0 #a855f7 !important;
 }
 
 .branch-writing-card.drag-over-bottom {
-    border-bottom: 3px solid var(--interactive-accent);
-    padding-bottom: 12px;
+    box-shadow: 0 4px 0 0 #a855f7 !important;
 }
 
 .branch-writing-card.drag-over-middle {
-    background-color: var(--background-modifier-hover);
-    border-color: var(--interactive-accent);
+    background-color: rgba(168, 85, 247, 0.06) !important;
+    border: 2px dashed #a855f7 !important;
+    transform: scale(0.98);
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 /* Empty placeholder in next columns */
