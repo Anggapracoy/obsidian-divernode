@@ -1024,13 +1024,13 @@ var BranchWritingView = class extends import_obsidian.ItemView {
         }
         this.setupCardDragAndDrop(cardEl, card);
         cardEl.addEventListener("mousedown", (e) => {
-          cardEl.focus();
-          if (card.id !== this.activeCardId) {
+          if (card.id !== this.activeCardId || this.editCardId !== card.id) {
             e.stopPropagation();
-            this.activeCardId = card.id;
             if (this.editCardId) {
               this.saveActiveEdit();
             }
+            this.activeCardId = card.id;
+            this.editCardId = card.id;
             this.renderBoard();
           }
         });
@@ -1165,6 +1165,109 @@ var BranchWritingView = class extends import_obsidian.ItemView {
                   textarea.selectionStart = textarea.selectionEnd = start + prefix.length;
                 }
                 autoExpand();
+              }
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+              e.preventDefault();
+              e.stopPropagation();
+              const selectedText = val.substring(start, end);
+              const replacement = `**${selectedText}**`;
+              textarea.value = val.substring(0, start) + replacement + val.substring(end);
+              textarea.selectionStart = start + 2;
+              textarea.selectionEnd = start + 2 + selectedText.length;
+              autoExpand();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "i") {
+              e.preventDefault();
+              e.stopPropagation();
+              const selectedText = val.substring(start, end);
+              const replacement = `*${selectedText}*`;
+              textarea.value = val.substring(0, start) + replacement + val.substring(end);
+              textarea.selectionStart = start + 1;
+              textarea.selectionEnd = start + 1 + selectedText.length;
+              autoExpand();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+              e.preventDefault();
+              e.stopPropagation();
+              const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+              const lineEnd = val.indexOf("\n", start);
+              const currentLine = val.substring(lineStart, lineEnd === -1 ? val.length : lineEnd);
+              let newLine = currentLine;
+              if (currentLine.match(/^\s*-\s+\[[ xX]\]\s+/)) {
+                if (currentLine.includes("- [ ]")) {
+                  newLine = currentLine.replace("- [ ]", "- [x]");
+                } else {
+                  newLine = currentLine.replace(/^\s*-\s+\[[ xX]\]\s+/, "");
+                }
+              } else if (currentLine.match(/^\s*-\s+/)) {
+                newLine = currentLine.replace(/^\s*-\s+/, "- [ ] ");
+              } else {
+                newLine = "- " + currentLine;
+              }
+              textarea.value = val.substring(0, lineStart) + newLine + val.substring(lineEnd === -1 ? val.length : lineEnd);
+              const cursorOffset = newLine.length - currentLine.length;
+              textarea.selectionStart = textarea.selectionEnd = start + cursorOffset;
+              autoExpand();
+            }
+            if (e.key === "ArrowUp") {
+              const valBeforeCursor = val.substring(0, start);
+              if (!valBeforeCursor.includes("\n")) {
+                e.preventDefault();
+                e.stopPropagation();
+                card.content = textarea.value.trim();
+                await this.saveActiveEdit();
+                const siblings = this.getChildren(this.getParentId(card.id));
+                const sibIdx = siblings.findIndex((c) => c.id === card.id);
+                if (sibIdx > 0) {
+                  this.activeCardId = siblings[sibIdx - 1].id;
+                  this.editCardId = this.activeCardId;
+                  this.renderBoard();
+                  this.scrollToActiveCard();
+                }
+              }
+            }
+            if (e.key === "ArrowDown") {
+              const valAfterCursor = val.substring(start);
+              if (!valAfterCursor.includes("\n")) {
+                e.preventDefault();
+                e.stopPropagation();
+                card.content = textarea.value.trim();
+                await this.saveActiveEdit();
+                const siblings = this.getChildren(this.getParentId(card.id));
+                const sibIdx = siblings.findIndex((c) => c.id === card.id);
+                if (sibIdx < siblings.length - 1) {
+                  this.activeCardId = siblings[sibIdx + 1].id;
+                  this.editCardId = this.activeCardId;
+                  this.renderBoard();
+                  this.scrollToActiveCard();
+                }
+              }
+            }
+            if (e.key === "ArrowLeft" && start === 0) {
+              e.preventDefault();
+              e.stopPropagation();
+              card.content = textarea.value.trim();
+              await this.saveActiveEdit();
+              const parentId2 = this.getParentId(card.id);
+              if (parentId2) {
+                this.activeCardId = parentId2;
+                this.editCardId = this.activeCardId;
+                this.renderBoard();
+                this.scrollToActiveCard();
+              }
+            }
+            if (e.key === "ArrowRight" && start === val.length) {
+              e.preventDefault();
+              e.stopPropagation();
+              card.content = textarea.value.trim();
+              await this.saveActiveEdit();
+              const children = this.getChildren(card.id);
+              if (children.length > 0) {
+                this.activeCardId = children[0].id;
+                this.editCardId = this.activeCardId;
+                this.renderBoard();
+                this.scrollToActiveCard();
               }
             }
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
