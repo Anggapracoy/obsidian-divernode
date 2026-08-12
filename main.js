@@ -1019,6 +1019,18 @@ var BranchWritingView = class extends import_obsidian.ItemView {
           };
           textarea.addEventListener("input", autoExpand);
           new LinkSuggest(this.app, textarea);
+          textarea.addEventListener("focus", () => {
+            setTimeout(() => {
+              let parent = textarea.parentElement;
+              while (parent) {
+                if (parent.scrollTop > 0 && !parent.classList.contains("branch-writing-column")) {
+                  parent.scrollTop = 0;
+                }
+                parent = parent.parentElement;
+              }
+              cardEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            }, 150);
+          });
           setTimeout(() => {
             textarea.focus();
             autoExpand();

@@ -1239,6 +1239,20 @@ export class BranchWritingView extends ItemView {
                     // Attach link suggestions autocomplete suggester!
                     new LinkSuggest(this.app, textarea);
                     
+                    // Reset vertical scroll on parent containers when mobile keyboard pops up
+                    textarea.addEventListener("focus", () => {
+                        setTimeout(() => {
+                            let parent = textarea.parentElement;
+                            while (parent) {
+                                if (parent.scrollTop > 0 && !parent.classList.contains("branch-writing-column")) {
+                                    parent.scrollTop = 0;
+                                }
+                                parent = parent.parentElement;
+                            }
+                            cardEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                        }, 150);
+                    });
+
                     setTimeout(() => {
                         textarea.focus();
                         autoExpand();
