@@ -1095,6 +1095,79 @@ var BranchWritingView = class extends import_obsidian.ItemView {
             textarea.focus();
             autoExpand();
           }, 50);
+          textarea.addEventListener("keydown", async (e) => {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const val = textarea.value;
+            if (e.key === "Tab") {
+              e.preventDefault();
+              e.stopPropagation();
+              const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+              const lineEnd = val.indexOf("\n", start);
+              const currentLine = val.substring(lineStart, lineEnd === -1 ? val.length : lineEnd);
+              if (e.shiftKey) {
+                if (currentLine.startsWith("    ")) {
+                  textarea.value = val.substring(0, lineStart) + currentLine.substring(4) + val.substring(lineEnd === -1 ? val.length : lineEnd);
+                  textarea.selectionStart = textarea.selectionEnd = Math.max(lineStart, start - 4);
+                } else if (currentLine.startsWith("	")) {
+                  textarea.value = val.substring(0, lineStart) + currentLine.substring(1) + val.substring(lineEnd === -1 ? val.length : lineEnd);
+                  textarea.selectionStart = textarea.selectionEnd = Math.max(lineStart, start - 1);
+                }
+              } else {
+                textarea.value = val.substring(0, lineStart) + "    " + currentLine + val.substring(lineEnd === -1 ? val.length : lineEnd);
+                textarea.selectionStart = textarea.selectionEnd = start + 4;
+              }
+              autoExpand();
+            }
+            if (e.key === "Enter" && !e.shiftKey) {
+              const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+              const currentLine = val.substring(lineStart, start);
+              if (currentLine.trim() === "---") {
+                e.preventDefault();
+                e.stopPropagation();
+                const beforeSplit = val.substring(0, lineStart).trim();
+                const afterSplit = val.substring(start).trim();
+                card.content = beforeSplit || "New Card";
+                const newCards = [...this.cards];
+                const currentIndex = newCards.findIndex((c) => c.id === card.id);
+                const newCard = {
+                  id: "",
+                  level: card.level,
+                  content: afterSplit || "New Card"
+                };
+                newCards.splice(currentIndex + 1, 0, newCard);
+                for (let i = 0; i < newCards.length; i++) {
+                  newCards[i].id = `c-${i}`;
+                }
+                this.cards = newCards;
+                this.editCardId = null;
+                this.activeCardId = `c-${currentIndex + 1}`;
+                await this.saveFile();
+                this.renderBoard();
+                this.scrollToActiveCard();
+                setTimeout(() => {
+                  this.startEditing(this.activeCardId);
+                }, 100);
+                return;
+              }
+              const bulletMatch = currentLine.match(/^(\s*-\s+)/);
+              if (bulletMatch) {
+                if (currentLine.trim() === "-") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  textarea.value = val.substring(0, lineStart) + val.substring(start);
+                  textarea.selectionStart = textarea.selectionEnd = lineStart;
+                } else {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const prefix = "\n" + bulletMatch[1];
+                  textarea.value = val.substring(0, start) + prefix + val.substring(start);
+                  textarea.selectionStart = textarea.selectionEnd = start + prefix.length;
+                }
+                autoExpand();
+              }
+            }
+          });
           textarea.addEventListener("click", (e) => e.stopPropagation());
           const footer = cardEl.createDiv({ cls: "branch-writing-card-edit-footer" });
           const cancel = footer.createEl("button", { text: "Cancel", cls: "mod-warning" });

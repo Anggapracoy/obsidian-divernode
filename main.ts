@@ -1332,6 +1332,101 @@ export class BranchWritingView extends ItemView {
                         autoExpand();
                     }, 50);
 
+                    // Tab, Shift+Tab, Enter, and --- key listeners to match Obsidian editor style
+                    textarea.addEventListener("keydown", async (e: KeyboardEvent) => {
+                        const start = textarea.selectionStart;
+                        const end = textarea.selectionEnd;
+                        const val = textarea.value;
+
+                        // 1. Handle Tab / Shift+Tab for list indentation
+                        if (e.key === "Tab") {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+                            const lineEnd = val.indexOf("\n", start);
+                            const currentLine = val.substring(lineStart, lineEnd === -1 ? val.length : lineEnd);
+
+                            if (e.shiftKey) {
+                                // Outdent
+                                if (currentLine.startsWith("    ")) {
+                                    textarea.value = val.substring(0, lineStart) + currentLine.substring(4) + val.substring(lineEnd === -1 ? val.length : lineEnd);
+                                    textarea.selectionStart = textarea.selectionEnd = Math.max(lineStart, start - 4);
+                                } else if (currentLine.startsWith("\t")) {
+                                    textarea.value = val.substring(0, lineStart) + currentLine.substring(1) + val.substring(lineEnd === -1 ? val.length : lineEnd);
+                                    textarea.selectionStart = textarea.selectionEnd = Math.max(lineStart, start - 1);
+                                }
+                            } else {
+                                // Indent
+                                textarea.value = val.substring(0, lineStart) + "    " + currentLine + val.substring(lineEnd === -1 ? val.length : lineEnd);
+                                textarea.selectionStart = textarea.selectionEnd = start + 4;
+                            }
+                            autoExpand();
+                        }
+
+                        // 2. Handle Enter key for auto-lists and card splitting
+                        if (e.key === "Enter" && !e.shiftKey) {
+                            const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+                            const currentLine = val.substring(lineStart, start);
+
+                            // A. Split card if line contains exactly "---"
+                            if (currentLine.trim() === "---") {
+                                e.preventDefault();
+                                e.stopPropagation();
+
+                                const beforeSplit = val.substring(0, lineStart).trim();
+                                const afterSplit = val.substring(start).trim();
+
+                                card.content = beforeSplit || "New Card";
+
+                                const newCards = [...this.cards];
+                                const currentIndex = newCards.findIndex(c => c.id === card.id);
+                                const newCard: RawCard = {
+                                    id: "",
+                                    level: card.level,
+                                    content: afterSplit || "New Card"
+                                };
+                                newCards.splice(currentIndex + 1, 0, newCard);
+
+                                for (let i = 0; i < newCards.length; i++) {
+                                    newCards[i].id = `c-${i}`;
+                                }
+
+                                this.cards = newCards;
+                                this.editCardId = null;
+                                this.activeCardId = `c-${currentIndex + 1}`;
+
+                                await this.saveFile();
+                                this.renderBoard();
+                                this.scrollToActiveCard();
+
+                                setTimeout(() => {
+                                    this.startEditing(this.activeCardId!);
+                                }, 100);
+                                return;
+                            }
+
+                            // B. Auto-continue lists
+                            const bulletMatch = currentLine.match(/^(\s*-\s+)/);
+                            if (bulletMatch) {
+                                // If list prefix is empty, delete list prefix and end list
+                                if (currentLine.trim() === "-") {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    textarea.value = val.substring(0, lineStart) + val.substring(start);
+                                    textarea.selectionStart = textarea.selectionEnd = lineStart;
+                                } else {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const prefix = "\n" + bulletMatch[1];
+                                    textarea.value = val.substring(0, start) + prefix + val.substring(start);
+                                    textarea.selectionStart = textarea.selectionEnd = start + prefix.length;
+                                }
+                                autoExpand();
+                            }
+                        }
+                    });
+
                     textarea.addEventListener("click", (e) => e.stopPropagation());
 
                     // Save / Cancel footer
