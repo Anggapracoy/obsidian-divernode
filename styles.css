@@ -191,6 +191,7 @@
 }
 
 /* Force Obsidian's markdown preview helpers to flow naturally so cards expand in height */
+.branch-writing-card-content,
 .branch-writing-card-content .markdown-preview-view,
 .branch-writing-card-content .markdown-rendered,
 .branch-writing-card-content .markdown-preview-sizer {

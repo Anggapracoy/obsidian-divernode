@@ -1220,7 +1220,7 @@ export class BranchWritingView extends ItemView {
                 });
 
                 // Content
-                const contentEl = cardEl.createDiv({ cls: "branch-writing-card-content markdown-rendered markdown-preview-view" });
+                const contentEl = cardEl.createDiv({ cls: "branch-writing-card-content markdown-rendered" });
                 if (card.id === this.editCardId) {
                     // Edit state
                     cardEl.addClass("is-editing");

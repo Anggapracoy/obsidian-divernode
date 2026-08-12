@@ -1006,7 +1006,7 @@ var BranchWritingView = class extends import_obsidian.ItemView {
           e.stopPropagation();
           this.deleteCardAction(card.id);
         });
-        const contentEl = cardEl.createDiv({ cls: "branch-writing-card-content markdown-rendered markdown-preview-view" });
+        const contentEl = cardEl.createDiv({ cls: "branch-writing-card-content markdown-rendered" });
         if (card.id === this.editCardId) {
           cardEl.addClass("is-editing");
           const textarea = contentEl.createEl("textarea", {
