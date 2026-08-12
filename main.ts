@@ -756,6 +756,65 @@ export class BranchWritingView extends ItemView {
             }
         });
 
+        // Touch gestures for mobile Pinch-to-Zoom
+        let initialDistance = 0;
+        let initialZoom = 1.0;
+        let isPinching = false;
+
+        const getDistance = (touch1: Touch, touch2: Touch): number => {
+            const dx = touch1.clientX - touch2.clientX;
+            const dy = touch1.clientY - touch2.clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        };
+
+        this.boardEl.addEventListener("touchstart", (e: TouchEvent) => {
+            if (e.touches.length === 2) {
+                isPinching = true;
+                initialDistance = getDistance(e.touches[0], e.touches[1]);
+                initialZoom = this.zoomFactor;
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        this.boardEl.addEventListener("touchmove", (e: TouchEvent) => {
+            if (isPinching && e.touches.length === 2) {
+                const currentDistance = getDistance(e.touches[0], e.touches[1]);
+                if (initialDistance > 0) {
+                    const factor = currentDistance / initialDistance;
+                    const targetZoom = Math.min(1.5, Math.max(0.5, initialZoom * factor));
+                    if (Math.abs(targetZoom - this.zoomFactor) > 0.01) {
+                        this.zoomFactor = targetZoom;
+                        this.applyZoom();
+                    }
+                }
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        this.boardEl.addEventListener("touchend", () => {
+            if (isPinching) {
+                isPinching = false;
+                initialDistance = 0;
+            }
+        });
+
+        this.boardEl.addEventListener("touchcancel", () => {
+            if (isPinching) {
+                isPinching = false;
+                initialDistance = 0;
+            }
+        });
+
+        // Ctrl/Cmd + Mouse Wheel Zoom for Desktop
+        this.boardEl.addEventListener("wheel", (e: WheelEvent) => {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+                const change = e.deltaY < 0 ? 0.05 : -0.05;
+                this.zoomFactor = Math.min(1.5, Math.max(0.5, this.zoomFactor + change));
+                this.applyZoom();
+            }
+        }, { passive: false });
+
         this.contentEl.addEventListener("keydown", this.handleKeyDown.bind(this));
 
         // Add action button to view header to switch back to normal Markdown Editor
