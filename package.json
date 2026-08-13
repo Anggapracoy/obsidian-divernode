@@ -1,6 +1,6 @@
 {
   "name": "obsidian-branch-writing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Visual outliner and branching writing interface in Obsidian",
   "main": "main.js",
   "scripts": {
