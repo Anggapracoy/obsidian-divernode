@@ -1261,15 +1261,14 @@ export class BranchWritingView extends ItemView {
                 // Drag & Drop
                 this.setupCardDragAndDrop(cardEl, card);
 
-                // Click select -> Instantly starts editing
+                // Click select
                 cardEl.addEventListener("mousedown", (e) => {
-                    if (card.id !== this.activeCardId || this.editCardId !== card.id) {
+                    if (card.id !== this.activeCardId) {
                         e.stopPropagation();
                         if (this.editCardId) {
                             this.saveActiveEdit();
                         }
                         this.activeCardId = card.id;
-                        this.editCardId = card.id;
                         this.renderBoard();
                     }
                 });

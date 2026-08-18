@@ -1043,13 +1043,12 @@ var BranchWritingView = class extends import_obsidian.ItemView {
         }
         this.setupCardDragAndDrop(cardEl, card);
         cardEl.addEventListener("mousedown", (e) => {
-          if (card.id !== this.activeCardId || this.editCardId !== card.id) {
+          if (card.id !== this.activeCardId) {
             e.stopPropagation();
             if (this.editCardId) {
               this.saveActiveEdit();
             }
             this.activeCardId = card.id;
-            this.editCardId = card.id;
             this.renderBoard();
           }
         });
